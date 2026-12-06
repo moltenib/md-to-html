@@ -2,6 +2,34 @@
 
 ### md-to-html: Sed script that converts Markdown to HTML code
 
+## Code snippets
+/^[[:blank:]]*```/{
+    # Exchange hold and pattern spaces
+    x
+    # Remove everything from hold space
+    s/.*//
+    x
+    $d
+    N
+    # New line to mark the first line of the block
+    s/^.*\n/\
+/
+
+    :a
+    /^\n*[[:blank:]]*```/{
+        # This is where the code block ends
+        s|[[:blank:]]*```.*|</code></pre>|
+        s/^\n/<pre><code>/
+        b
+    }
+    s/&/\&amp;/g
+    s/</\&lt;/g
+    s/>/\&gt;/g
+    s/^\n/<pre><code>/
+    n
+    ba
+}
+
 s/\t/  /g
 s/^ +$//
 
@@ -23,32 +51,6 @@ s/\\\&quot\;/"/g
 s/\\\&apos\;/'/g
 s/\\\&gt\;/>/g
 s/\\\&lt\;/</g
-
-## Code snippets
-/^ *```/{
-    # Exchange hold and pattern spaces
-    x
-    # Hold space did not start with three backticks
-    /^ *```/!{
-        N
-        s/.*\n/\n\\<pre\\>\\<code\\>/
-        D
-    }
-    # Remove everything from hold space
-    s/.*//
-    x
-    # This is where the code block ends
-    s/.*/<\/code><\/pre>/
-    b
-}
-
-x
-# If a block of code is being processed, jump forward to next line
-/^ *```/{
-    x
-    b
-}
-x
 
 ## Per-word formatting
 
