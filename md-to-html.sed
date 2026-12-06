@@ -123,23 +123,20 @@ x
 }
 
 /(^|\n) *\&gt\;/{
-    # Loop until all the leading ">" signs become spaces
+    # Add paragraph tags
+    s/(^|\n)( *(\&gt\; *)+)([^\n]*)/\1\2<p>\4<\/p>/g
     :b
-    /(^|\n) *\&gt\; */{
-        s/(^|\n)( *)\&gt\;/\1 /g
-        tb
+    /(^|\n) *\&gt\;/{
+        # Add blockquote tags and remove one marker
+        s/(^|\n)( *\&gt\;[^\n]*(\n *\&gt\;[^\n]*)*)/\1<blockquote>\n\2\n<\/blockquote>/g
+        s/(^|\n) *\&gt\; */\1/g
+        b b
     }
-    s/(^|\n)( *)\&gt\; *([^\n]+)/\1\2<p>\3<\/p>/g
-    s/(^|\n)<p>[^\n]+<\/p>(\n *<p>[^\n]+<\/p>)*/\1<blockquote>&\n<\/blockquote>/g
-    s/(^|\n)( )<p>[^\n]+<\/p>(\n\2 *<p>[^\n]+<\/p>)*/\1\2<blockquote>&\n\2<\/blockquote>/g
-    s/(^|\n)( {2})<p>[^\n]+<\/p>(\n\2 *<p>[^\n]+<\/p>)*/\1\2<blockquote>&\n\2<\/blockquote>/g
-    s/(^|\n)( {3})<p>[^\n]+<\/p>(\n\2 *<p>[^\n]+<\/p>)*/\1\2<blockquote>&\n\2<\/blockquote>/g
-    s/(^|\n)( {4})<p>[^\n]+<\/p>(\n\2 *<p>[^\n]+<\/p>)*/\1\2<blockquote>&\n\2<\/blockquote>/g
-    s/(^|\n)( {5,})<p>[^\n]+<\/p>(\n\2 *<p>[^\n]+<\/p>)*/\1\2<blockquote>&\n\2<\/blockquote>/g
+    s/\n<p><\/p>//g
 }
 
 # If any of the previous matches were successful
-/\n *<[ou]li>|\n *<p>/{
+/\n *<[ou]li>|\n<blockquote>/{
     s/<(\/?)[ou]li>/<\1li>/g
     # Remove escape characters
     s/([^\\])\\(.)/\1\2/g
